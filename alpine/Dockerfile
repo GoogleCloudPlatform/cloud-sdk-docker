@@ -48,8 +48,8 @@ VOLUME ["/root/.config"]
 
 FROM prod AS test
 ARG INSTALL_COMPONENTS_TEST=false
-COPY release/ /tmp/cloud-sdk-release
-RUN if [ "$INSTALL_COMPONENTS_TEST" = "true" ]; then \
+RUN --mount=type=bind,source=release,target=/tmp/cloud-sdk-release,rw \
+    if [ "$INSTALL_COMPONENTS_TEST" = "true" ]; then \
         ARCH=`cat /tmp/arch` && \
         cp "/tmp/cloud-sdk-release/linux_${ARCH}_components-2.json" "/tmp/cloud-sdk-release/components-2.json" && \
         cp "/tmp/cloud-sdk-release/linux_${ARCH}_components-vHEAD.json" "/tmp/cloud-sdk-release/components-vHEAD.json" && \
