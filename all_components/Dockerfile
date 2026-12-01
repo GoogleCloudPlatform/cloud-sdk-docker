@@ -36,10 +36,9 @@ RUN if [ `uname -m` = 'x86_64' ]; then echo -n "x86_64" > /tmp/arch; else echo -
     echo "gcloud uses Python at $GCLOUD_PYTHON" && \
     test "$GCLOUD_PYTHON" = /google-cloud-sdk/platform/bundledpythonunix/bin/python3 && \
     ! command -v python3 && \
-    # gocloud supports only the python parser and runner. Keep these env vars
-    # inline rather than in ENV so the image defaults to Python. This check
-    # requires CLOUD_SDK_VERSION >= 594.0.0.
-    if ! GOCLOUD_CHECK="$(CLOUDSDK_USE_GOCLOUD=1 GOCLOUD_PARSER=python GOCLOUD_RUNNER=python \
+    # Keep CLOUDSDK_USE_GOCLOUD inline rather than in ENV so the image defaults
+    # to Python. This check requires CLOUD_SDK_VERSION >= 594.0.0.
+    if ! GOCLOUD_CHECK="$(CLOUDSDK_USE_GOCLOUD=1 \
         gcloud meta test --check-from-gocloud 2>&1)"; then \
         echo "$GOCLOUD_CHECK"; false; \
     fi && \

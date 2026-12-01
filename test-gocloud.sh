@@ -4,7 +4,7 @@ set -euo pipefail
 
 gcloud components install gcloud-go --quiet
 
-export CLOUDSDK_USE_GOCLOUD=1 GOCLOUD_PARSER=python GOCLOUD_RUNNER=python
+export CLOUDSDK_USE_GOCLOUD=1
 
 gocloud_check="$(gcloud meta test --check-from-gocloud 2>&1)" || {
   echo "${gocloud_check}"
