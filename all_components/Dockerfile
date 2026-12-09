@@ -32,12 +32,17 @@ RUN if [ `uname -m` = 'x86_64' ]; then echo -n "x86_64" > /tmp/arch; else echo -
     # vulnerability scanning.
     COMPONENTS="${COMPONENTS} gcloud-go" && \
     /google-cloud-sdk/install.sh --bash-completion=false --path-update=true --usage-reporting=false --additional-components ${COMPONENTS} && \
-    GCLOUD_PYTHON="$(gcloud info --format='value(basic.python_location)')" && \
+    # Force Python so this checks the bundled Python path, not bin/gocloud.
+    if grep -v '^[[:space:]]*#' /google-cloud-sdk/bin/gcloud | grep -qE 'CLOUDSDK_USE_GOCLOUD[^[:cntrl:]]*!=[[:space:]]*["'\'']?0["'\'']?'; then \
+        GCLOUD_PYTHON="$(CLOUDSDK_USE_GOCLOUD=0 gcloud info --format='value(basic.python_location)')"; \
+    else \
+        GCLOUD_PYTHON="$(gcloud info --format='value(basic.python_location)')"; \
+    fi && \
     echo "gcloud uses Python at $GCLOUD_PYTHON" && \
     test "$GCLOUD_PYTHON" = /google-cloud-sdk/platform/bundledpythonunix/bin/python3 && \
     ! command -v python3 && \
-    # Keep CLOUDSDK_USE_GOCLOUD inline rather than in ENV so the image defaults
-    # to Python. This check requires CLOUD_SDK_VERSION >= 594.0.0.
+    # Keep CLOUDSDK_USE_GOCLOUD=1 inline so older releases route to gocloud
+    # without setting image ENV. Requires CLOUD_SDK_VERSION >= 594.0.0.
     if ! GOCLOUD_CHECK="$(CLOUDSDK_USE_GOCLOUD=1 \
         gcloud meta test --check-from-gocloud 2>&1)"; then \
         echo "$GOCLOUD_CHECK"; false; \
